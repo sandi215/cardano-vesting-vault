@@ -1,17 +1,24 @@
+import { mConStr1, serializeData } from "@meshsdk/core";
 import { describe, expect, it } from "vitest";
 
 import {
+  bundleValue,
+  decodeVestingDatum,
   getBundledValidators,
-  GiftCardContract,
   hasBundledBlueprint,
+  validateLockParams,
+  vestedQuantity,
+  vestingDatumData,
+  VestingContract,
+  type LockParams,
   type SettingsRef,
 } from "./contract.js";
 import { settingsRefFor } from "./settings.js";
 
 // The blueprint is bundled before tests run (the npm "pretest" hook calls
 // scripts/bundle-blueprint.mjs), so these run only once the on-chain component
-// has been built. They need no wallet or network — script parameterisation and
-// address derivation are pure.
+// has been built. They need no wallet or network — script parameterisation,
+// datum encoding and the vesting math are pure.
 const bundled = hasBundledBlueprint();
 
 // A throwaway seed UTxO — script derivation is pure, so any well-formed
@@ -32,8 +39,8 @@ function settingsRef(outputIndex: number): SettingsRef {
   );
 }
 
-function offlineContract(settings: SettingsRef): GiftCardContract {
-  return new GiftCardContract({
+function offlineContract(settings: SettingsRef): VestingContract {
+  return new VestingContract({
     // Pure derivation does not touch these; cast for the offline test.
     provider: undefined as never,
     wallet: undefined as never,
@@ -42,32 +49,138 @@ function offlineContract(settings: SettingsRef): GiftCardContract {
   });
 }
 
-describe("GiftCard off-chain", () => {
-  it.runIf(bundled)("bundles both validators from the blueprint", () => {
-    const { giftCard, redeem } = getBundledValidators();
-    expect(giftCard.length).toBeGreaterThan(0);
-    expect(redeem.length).toBeGreaterThan(0);
+const LOCK_PARAMS: LockParams = {
+  beneficiary: {
+    kind: "key",
+    hash: "11111111111111111111111111111111111111111111111111111111",
+  },
+  locker: {
+    kind: "key",
+    hash: "44444444444444444444444444444444444444444444444444444444",
+  },
+  vesting: [{ policy: "", name: "", total: 100n }],
+  startTime: 1000,
+  endTime: 2000,
+  recoveryTime: 3000,
+};
+
+describe("Linear Vesting Vault off-chain", () => {
+  it.runIf(bundled)("bundles the vesting validator from the blueprint", () => {
+    const { vesting } = getBundledValidators();
+    expect(vesting.length).toBeGreaterThan(0);
   });
 
   it.runIf(bundled)(
-    "derives a policy id and redeem address from the bundled blueprint",
+    "derives a vesting script address from the bundled blueprint",
     () => {
-      const scripts = offlineContract(settingsRef(0)).getScripts("hello world", SEED_UTXO);
+      const scripts = offlineContract(settingsRef(0)).getScripts();
 
-      // Policy id is a 28-byte blake2b-224 hash → 56 hex chars.
-      expect(scripts.policyId).toMatch(/^[0-9a-f]{56}$/);
       // Preview/preprod script addresses are bech32 with the `addr_test` HRP.
-      expect(scripts.redeemAddress.startsWith("addr_test")).toBe(true);
-      // The asset unit is policy id + hex token name ("hello world").
-      expect(scripts.unit).toBe(scripts.policyId + "68656c6c6f20776f726c64");
+      expect(scripts.vestingAddress.startsWith("addr_test")).toBe(true);
+      expect(scripts.vestingScript.length).toBeGreaterThan(0);
     },
   );
 
-  it.runIf(bundled)("binds the redeem address to the Settings instance", () => {
-    const a = offlineContract(settingsRef(0)).getScripts("hello world", SEED_UTXO);
-    const b = offlineContract(settingsRef(1)).getScripts("hello world", SEED_UTXO);
-    // Same mint policy, different redeem script: the settings are a parameter.
-    expect(b.policyId).toBe(a.policyId);
-    expect(b.redeemAddress).not.toBe(a.redeemAddress);
+  it.runIf(bundled)("binds the vesting address to the Settings instance", () => {
+    const a = offlineContract(settingsRef(0)).getScripts();
+    const b = offlineContract(settingsRef(1)).getScripts();
+    // Same validator, different Settings parameters → different script address.
+    expect(b.vestingAddress).not.toBe(a.vestingAddress);
+  });
+
+  it("round-trips a vesting datum through its on-chain encoding", () => {
+    const cbor = serializeData(vestingDatumData(LOCK_PARAMS), "Mesh");
+    expect(decodeVestingDatum(cbor)).toEqual(LOCK_PARAMS);
+  });
+
+  it("round-trips a multi-asset datum with a script beneficiary", () => {
+    const params: LockParams = {
+      ...LOCK_PARAMS,
+      beneficiary: {
+        kind: "script",
+        hash: "22222222222222222222222222222222222222222222222222222222",
+      },
+      vesting: [
+        { policy: "", name: "", total: 5_000_000n },
+        {
+          policy: "33333333333333333333333333333333333333333333333333333333",
+          name: "746f6b656e",
+          total: 42n,
+        },
+      ],
+    };
+    const cbor = serializeData(vestingDatumData(params), "Mesh");
+    expect(decodeVestingDatum(cbor)).toEqual(params);
+  });
+
+  it("rejects a datum that is not a VestingDatum record", () => {
+    // Constr 1 [] is not a VestingDatum (which is Constr 0 with six fields).
+    const cbor = serializeData(mConStr1([]), "Mesh");
+    expect(() => decodeVestingDatum(cbor)).toThrow(/not a VestingDatum record/);
+  });
+
+  it.each([
+    [500, 0n], // before start: nothing vested
+    [1000, 0n], // at start: still nothing
+    [1500, 50n], // halfway: half
+    [1333, 33n], // floored, never over-releases
+    [1999, 99n],
+    [2000, 100n], // at end: everything
+    [3000, 100n], // after end: still everything
+  ])("at now = %i, vests %i lovelace of 100", (now, expected) => {
+    expect(vestedQuantity(100n, 1000, 2000, now)).toBe(expected);
+  });
+
+  it("accepts a well-formed lock", () => {
+    expect(() => validateLockParams(LOCK_PARAMS)).not.toThrow();
+  });
+
+  it("rejects start_time >= end_time", () => {
+    expect(() => validateLockParams({ ...LOCK_PARAMS, startTime: 2000 })).toThrow(
+      /start_time.*before end_time/,
+    );
+  });
+
+  it("rejects end_time >= recovery_time", () => {
+    expect(() => validateLockParams({ ...LOCK_PARAMS, recoveryTime: 2000 })).toThrow(
+      /end_time.*before recovery_time/,
+    );
+  });
+
+  it("rejects a duplicate asset in the vesting list", () => {
+    expect(() =>
+      validateLockParams({
+        ...LOCK_PARAMS,
+        vesting: [
+          { policy: "", name: "", total: 50n },
+          { policy: "", name: "", total: 50n },
+        ],
+      }),
+    ).toThrow(/strictly ascending/);
+  });
+
+  it("rejects a negative total", () => {
+    expect(() =>
+      validateLockParams({
+        ...LOCK_PARAMS,
+        vesting: [{ policy: "", name: "", total: -1n }],
+      }),
+    ).toThrow(/negative/);
+  });
+
+  it("builds a Mesh value from a bundle", () => {
+    expect(
+      bundleValue([
+        { policy: "", name: "", total: 5_000_000n },
+        {
+          policy: "33333333333333333333333333333333333333333333333333333333",
+          name: "746f6b656e",
+          total: 42n,
+        },
+      ]),
+    ).toEqual({
+      lovelace: 5_000_000n,
+      "33333333333333333333333333333333333333333333333333333333746f6b656e": 42n,
+    });
   });
 });
