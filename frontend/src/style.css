@@ -1,0 +1,66 @@
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  background: Canvas;
+  color: CanvasText;
+}
+main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { margin: 0 0 0.25rem; font-size: 1.8rem; }
+h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+.sub { color: gray; margin-top: 0; }
+.card {
+  border: 1px solid gray;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.badge {
+  display: inline-block;
+  border: 1px solid gray;
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+  font-size: 0.85rem;
+}
+.badge.paused { border-color: #c00; color: #c00; font-weight: 700; }
+.hidden { display: none; }
+.muted { color: gray; }
+label { display: block; margin: 0.6rem 0; font-weight: 600; }
+input, select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  font: inherit;
+  border: 1px solid gray;
+  border-radius: 6px;
+  background: Canvas;
+  color: CanvasText;
+}
+button {
+  font: inherit;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  border: 1px solid gray;
+  background: ButtonFace;
+  color: ButtonText;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+code { font-size: 0.9em; overflow-wrap: anywhere; }
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.utxo {
+  border-top: 1px solid gray;
+  padding: 0.75rem 0;
+  font-size: 0.92rem;
+}
+.utxo .actions { margin-top: 0.5rem; }
+.utxo .actions button { margin-right: 0.5rem; }

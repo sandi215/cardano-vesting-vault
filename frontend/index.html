@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linear Vesting Vault — Cardano DevX</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Linear Vesting Vault</h1>
+        <p class="sub">
+          Lock ADA for one beneficiary; it vests linearly between two times.
+          The locker recovers the remainder after <code>recovery_time</code>.
+          Built on IOG's contracts-library
+          (<code>vesting/linear</code> + Settings pause gate).
+        </p>
+        <p>
+          <span class="badge" id="network-badge">…</span>
+          <span class="badge" id="pause-badge">…</span>
+        </p>
+      </header>
+
+      <section id="setup" class="card hidden">
+        <h2>Setup needed</h2>
+        <div id="setup-text"></div>
+      </section>
+
+      <section class="card">
+        <h2>1 · Connect wallet</h2>
+        <p>
+          <select id="wallet-select">
+            <option value="">— pick a wallet —</option>
+          </select>
+          <button id="connect-btn">Connect</button>
+        </p>
+        <p id="wallet-status" class="muted">Not connected.</p>
+      </section>
+
+      <section class="card">
+        <h2>2 · Lock a vesting schedule</h2>
+        <p class="muted">
+          Vesting script: <code id="vesting-address">…</code><br />
+          Settings NFT: <code id="settings-ref">…</code>
+        </p>
+        <form id="lock-form">
+          <label>
+            Beneficiary address
+            <input id="lock-beneficiary" type="text" required
+              placeholder="addr_test1…" />
+          </label>
+          <label>
+            Amount (lovelace)
+            <input id="lock-lovelace" type="number" min="2000000" step="1"
+              value="10000000" required />
+          </label>
+          <label>
+            Start
+            <input id="lock-start" type="datetime-local" required />
+          </label>
+          <label>
+            End
+            <input id="lock-end" type="datetime-local" required />
+          </label>
+          <label>
+            Recovery time (locker may recover the remainder)
+            <input id="lock-recovery" type="datetime-local" required />
+          </label>
+          <button type="submit" id="lock-btn" disabled>Lock</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>3 · Vesting UTxOs at the script</h2>
+        <p><button id="refresh-btn">Refresh</button></p>
+        <div id="utxo-list" class="muted">Connect a wallet to list vesting UTxOs.</div>
+      </section>
+
+      <section class="card">
+        <h2>Activity</h2>
+        <pre id="log">Ready.</pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

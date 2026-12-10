@@ -9,6 +9,7 @@ import {
   validateLockParams,
   vestedQuantity,
   vestingDatumData,
+  vestingScriptsFor,
   VestingContract,
   type LockParams,
   type SettingsRef,
@@ -86,6 +87,14 @@ describe("Linear Vesting Vault off-chain", () => {
     const b = offlineContract(settingsRef(1)).getScripts();
     // Same validator, different Settings parameters → different script address.
     expect(b.vestingAddress).not.toBe(a.vestingAddress);
+  });
+
+  it.runIf(bundled)("derives the same address without a wallet or provider", () => {
+    const settings = settingsRef(0);
+    const fromContract = offlineContract(settings).getScripts();
+    const pure = vestingScriptsFor(settings, "preview");
+    expect(pure.vestingAddress).toBe(fromContract.vestingAddress);
+    expect(pure.vestingScript).toBe(fromContract.vestingScript);
   });
 
   it("round-trips a vesting datum through its on-chain encoding", () => {

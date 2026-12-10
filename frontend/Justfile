@@ -1,0 +1,29 @@
+# Frontend component (Vite + MeshJS BrowserWallet) — Linear Vesting Vault
+# Part of cardano-vesting-vault
+#
+# Runs against preprod by default (VITE_CARDANO_NETWORK in .env). It needs a
+# preprod provider key supplied by whoever runs it (Demeter's
+# Blockfrost-compatible API — free at demeter.run) and the Settings deployment
+# in public/settings.json (copied there after `just settings-init`).
+
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+# Build the static site into dist/.
+build: _install
+    @npm run --silent build
+
+# Type-check the frontend.
+typecheck: _install
+    @npm run --silent typecheck
+
+# Serve the frontend for development (http://localhost:5173).
+dev: _install
+    npm run dev
+
+# Serve the production build (http://localhost:4173).
+preview: build
+    npm run preview
+
+clean:
+    @rm -rf node_modules dist

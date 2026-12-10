@@ -100,6 +100,31 @@ export function getVestingValidators(blueprint: Blueprint): VestingValidators {
 /** The blueprint inlined at build time, or null if none was bundled. */
 export { bundledBlueprint };
 
+/**
+ * Derive the parameterised vesting script and its address from a Settings
+ * instance and a network, without a wallet or provider. Pure: safe to call
+ * from a frontend before any wallet is connected (the address only needs
+ * the script code and the network).
+ */
+export function vestingScriptsFor(
+  settings: SettingsRef,
+  network: NetworkInput,
+): VestingScripts {
+  const { vesting } = getBundledValidators();
+  const vestingScript = applyParamsToScript(vesting, [
+    settings.policyId,
+    settings.tokenName,
+  ]);
+  const builder = new TxBuilder({ network, provider: undefined as never });
+  return {
+    vestingScript,
+    vestingAddress: builder.scriptAddress({
+      code: vestingScript,
+      version: LANGUAGE_VERSION,
+    }),
+  };
+}
+
 /** Whether a blueprint was bundled into this build. */
 export function hasBundledBlueprint(): boolean {
   return bundledBlueprint !== null;
