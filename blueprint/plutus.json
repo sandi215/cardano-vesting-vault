@@ -1,0 +1,198 @@
+{
+  "preamble": {
+    "title": "cardano-vesting-vault/on-chain",
+    "description": "On-chain validators for cardano-vesting-vault",
+    "version": "0.0.0",
+    "plutusVersion": "v3",
+    "compiler": {
+      "name": "Aiken",
+      "version": "v1.1.24+bacbeb3"
+    },
+    "license": "Apache-2.0"
+  },
+  "validators": [
+    {
+      "title": "giftcard.gift_card.mint",
+      "redeemer": {
+        "title": "rdmr",
+        "schema": {
+          "$ref": "#/definitions/giftcard~1Action"
+        }
+      },
+      "parameters": [
+        {
+          "title": "token_name",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        },
+        {
+          "title": "utxo_ref",
+          "schema": {
+            "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+          }
+        }
+      ],
+      "compiledCode": "59018b0101002229800aba2aba1aba0aab9faab9eaab9dab9a9bae0034888888896600264653001300900198049805000cdc3a400130090024888966002600460126ea800e2646644b300130050018acc004c034dd5003c00a2c80722b30013370e9001000c566002601a6ea801e00516403916402c80584c8c9660026022003132332259800980418079baa00a8acc004c020c03cdd519198008009bac30140062259800800c5300103d87a80008992cc004cdd7980b18099baa001019899ba548000cc0540052f5c113300300330170024044602a002809a2b30013370e9001000c4cdc7801006c528201c8b201c8acc004cdc3a400200313371e00401b14a0807100e1bae300d001375a601c00260200031640386464660020026eacc044c048c048c048c04800c8966002003003899192cc004cdc8803800c56600266e3c01c00626eacc04400a00a807a266008008602a0068078dd718078009809000a02014bd6f7b63018059baa002300a375400a6eb8c034c028dd5001c590080c024004c010dd5004c52689b2b200401",
+      "hash": "876dbae38b2798316a0e0286c927477721d3cf0d8d035069a1964779"
+    },
+    {
+      "title": "giftcard.gift_card.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "token_name",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        },
+        {
+          "title": "utxo_ref",
+          "schema": {
+            "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+          }
+        }
+      ],
+      "compiledCode": "59018b0101002229800aba2aba1aba0aab9faab9eaab9dab9a9bae0034888888896600264653001300900198049805000cdc3a400130090024888966002600460126ea800e2646644b300130050018acc004c034dd5003c00a2c80722b30013370e9001000c566002601a6ea801e00516403916402c80584c8c9660026022003132332259800980418079baa00a8acc004c020c03cdd519198008009bac30140062259800800c5300103d87a80008992cc004cdd7980b18099baa001019899ba548000cc0540052f5c113300300330170024044602a002809a2b30013370e9001000c4cdc7801006c528201c8b201c8acc004cdc3a400200313371e00401b14a0807100e1bae300d001375a601c00260200031640386464660020026eacc044c048c048c048c04800c8966002003003899192cc004cdc8803800c56600266e3c01c00626eacc04400a00a807a266008008602a0068078dd718078009809000a02014bd6f7b63018059baa002300a375400a6eb8c034c028dd5001c590080c024004c010dd5004c52689b2b200401",
+      "hash": "876dbae38b2798316a0e0286c927477721d3cf0d8d035069a1964779"
+    },
+    {
+      "title": "giftcard.redeem.spend",
+      "datum": {
+        "title": "_datum",
+        "schema": {
+          "$ref": "#/definitions/Data"
+        }
+      },
+      "redeemer": {
+        "title": "_redeemer",
+        "schema": {
+          "$ref": "#/definitions/Data"
+        }
+      },
+      "parameters": [
+        {
+          "title": "token_name",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        },
+        {
+          "title": "policy_id",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        },
+        {
+          "title": "settings_policy",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1PolicyId"
+          }
+        },
+        {
+          "title": "settings_token_name",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1AssetName"
+          }
+        }
+      ],
+      "compiledCode": "5903c0010100222229800aba4aba2aba1aba0aab9faab9eaab9dab9a9bae0059bae0049bae0039bae00248888888888896600264653001300c00198061806800cdc3a4005300c0024888966002600460186ea800e2653001301100198089809000cc8c8cc004004dd59809980a180a180a180a18081baa0042259800800c00e26464b30013372201e00315980099b8f00f00189bab3013002802a022899802002180b801a022375c60220026028002809052f5bded8c09112cc004c054006264b30019800980398089baa301530123754664464b30013002301437540031323259800980d8014400e2c80c0c966002602e00315980099b8948010c0580062d1300c301600140551640606ea8c064004c054dd5000c59013180b980a1baa325980099b8748010c050dd5000c4c8c9660026008602c6ea800a26464646644b3001302000389919912cc004c03000a26464b30013025002801c590221811800980f9baa0038acc004c05000a2b3001301f37540070018b20408b203a407460386ea80044c966002601600313232598009812001402a2c8108dd69811000980f1baa0048acc004c04c0062b3001301e37540090088b203e8b2038407060386ea800cc07c0122c80e8c074004c07400cc074004c070004c05cdd50014590150800980c180a9baa0018b202630173018301830143754600460286ea8c8cc004004dd6180c180c980a9baa00922325980099912cc00400a29422653001301d301e001992cc004c020c068dd5000c4dd6980d980f1bab301e301b3754003148001019180e800cdd5801a444b30010018acc004cdd780180344cc01400920008a50406d1325980099baf4c1014000301d0018acc004cc01800cdd6980f18109bab301e001899baf004374c604400514a080e22b30013300600348002266ebc01001e294101c203830200014078329800800cdd59804180d1baa3008301a3754009223301e0023301e374c00297ae04004444b3001002899800a6103d87a80004bd6f7b63044c8cc896600266e452201000028acc004cdc7a4410000289980219ba548000cc084c07c00d2f5c00031330044c103d87a80000054075198008034006446600c0046604600a002803101d1bae301c0013021003301f002407514a114a114a080f0dd31980c99bb037520246e98cc064cdd81ba90114c010101004bd6f7b63025eb7bdb1808928c4006266006006603600480a8c0640048c058c05c004dc3a40014a14a280822b30013370e90009bad3012001899b8f375c602200201f14a080822941010180a000c590120c034dd5001c5900b0c030004c01cdd5006c52689b2b200a1",
+      "hash": "f214370adac93600cf279fb5894a404ef5ee9cd07ffb6166b5bcd103"
+    },
+    {
+      "title": "giftcard.redeem.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "token_name",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        },
+        {
+          "title": "policy_id",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        },
+        {
+          "title": "settings_policy",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1PolicyId"
+          }
+        },
+        {
+          "title": "settings_token_name",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1AssetName"
+          }
+        }
+      ],
+      "compiledCode": "5903c0010100222229800aba4aba2aba1aba0aab9faab9eaab9dab9a9bae0059bae0049bae0039bae00248888888888896600264653001300c00198061806800cdc3a4005300c0024888966002600460186ea800e2653001301100198089809000cc8c8cc004004dd59809980a180a180a180a18081baa0042259800800c00e26464b30013372201e00315980099b8f00f00189bab3013002802a022899802002180b801a022375c60220026028002809052f5bded8c09112cc004c054006264b30019800980398089baa301530123754664464b30013002301437540031323259800980d8014400e2c80c0c966002602e00315980099b8948010c0580062d1300c301600140551640606ea8c064004c054dd5000c59013180b980a1baa325980099b8748010c050dd5000c4c8c9660026008602c6ea800a26464646644b3001302000389919912cc004c03000a26464b30013025002801c590221811800980f9baa0038acc004c05000a2b3001301f37540070018b20408b203a407460386ea80044c966002601600313232598009812001402a2c8108dd69811000980f1baa0048acc004c04c0062b3001301e37540090088b203e8b2038407060386ea800cc07c0122c80e8c074004c07400cc074004c070004c05cdd50014590150800980c180a9baa0018b202630173018301830143754600460286ea8c8cc004004dd6180c180c980a9baa00922325980099912cc00400a29422653001301d301e001992cc004c020c068dd5000c4dd6980d980f1bab301e301b3754003148001019180e800cdd5801a444b30010018acc004cdd780180344cc01400920008a50406d1325980099baf4c1014000301d0018acc004cc01800cdd6980f18109bab301e001899baf004374c604400514a080e22b30013300600348002266ebc01001e294101c203830200014078329800800cdd59804180d1baa3008301a3754009223301e0023301e374c00297ae04004444b3001002899800a6103d87a80004bd6f7b63044c8cc896600266e452201000028acc004cdc7a4410000289980219ba548000cc084c07c00d2f5c00031330044c103d87a80000054075198008034006446600c0046604600a002803101d1bae301c0013021003301f002407514a114a114a080f0dd31980c99bb037520246e98cc064cdd81ba90114c010101004bd6f7b63025eb7bdb1808928c4006266006006603600480a8c0640048c058c05c004dc3a40014a14a280822b30013370e90009bad3012001899b8f375c602200201f14a080822941010180a000c590120c034dd5001c5900b0c030004c01cdd5006c52689b2b200a1",
+      "hash": "f214370adac93600cf279fb5894a404ef5ee9cd07ffb6166b5bcd103"
+    }
+  ],
+  "definitions": {
+    "ByteArray": {
+      "dataType": "bytes"
+    },
+    "Data": {
+      "title": "Data",
+      "description": "Any Plutus data."
+    },
+    "Int": {
+      "dataType": "integer"
+    },
+    "cardano/assets/AssetName": {
+      "title": "AssetName",
+      "dataType": "bytes"
+    },
+    "cardano/assets/PolicyId": {
+      "title": "PolicyId",
+      "dataType": "bytes"
+    },
+    "cardano/transaction/OutputReference": {
+      "title": "OutputReference",
+      "description": "An `OutputReference` is a unique reference to an output on-chain. The `output_index`\n corresponds to the position in the output list of the transaction (identified by its id)\n that produced that output",
+      "anyOf": [
+        {
+          "title": "OutputReference",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "transaction_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "output_index",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "giftcard/Action": {
+      "title": "Action",
+      "description": "Redeemer for the gift-card minting policy.",
+      "anyOf": [
+        {
+          "title": "Mint",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "Burn",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    }
+  }
+}
